@@ -1,0 +1,338 @@
+{
+  "cpu": 0,
+  "seconds": 1.5,
+  "seed": 42,
+  "threshold": 0.25,
+  "rows": [
+    {
+      "fault": 1,
+      "mutation": {
+        "hit": true,
+        "count": 1,
+        "seed": 1946432912,
+        "params": [
+          4,
+          18,
+          19,
+          64,
+          47,
+          29
+        ],
+        "delta": 2.868181818181818,
+        "shrunk": 34
+      },
+      "random": {
+        "hit": true,
+        "count": 1,
+        "seed": 1946432912,
+        "params": [
+          4,
+          18,
+          19,
+          64,
+          47,
+          29
+        ],
+        "delta": 2.8727272727272726,
+        "shrunk": 34
+      }
+    },
+    {
+      "fault": 2,
+      "random": {
+        "hit": true,
+        "count": 3,
+        "seed": 2538313555,
+        "params": [
+          12,
+          10,
+          66,
+          93,
+          38,
+          101
+        ],
+        "delta": 5.2646048109965635,
+        "shrunk": 259
+      },
+      "mutation": {
+        "hit": true,
+        "count": 4,
+        "seed": 4050660574,
+        "params": [
+          20,
+          33,
+          70,
+          94,
+          14,
+          50
+        ],
+        "delta": 6.7956521739130435,
+        "shrunk": 1024
+      }
+    },
+    {
+      "fault": 3,
+      "mutation": {
+        "hit": true,
+        "count": 1,
+        "seed": 1454849278,
+        "params": [
+          34,
+          26,
+          63,
+          37,
+          10,
+          82
+        ],
+        "delta": 2.6615384615384614,
+        "shrunk": 1
+      },
+      "random": {
+        "hit": true,
+        "count": 1,
+        "seed": 1454849278,
+        "params": [
+          34,
+          26,
+          63,
+          37,
+          10,
+          82
+        ],
+        "delta": 2.879166666666667,
+        "shrunk": 1
+      }
+    },
+    {
+      "fault": 4,
+      "random": {
+        "hit": true,
+        "count": 4,
+        "seed": 1547813851,
+        "params": [
+          37,
+          33,
+          43,
+          16,
+          50,
+          127
+        ],
+        "delta": 7.633333333333333,
+        "shrunk": 1
+      },
+      "mutation": {
+        "hit": true,
+        "count": 6,
+        "seed": 3056863498,
+        "params": [
+          19,
+          25,
+          6,
+          81,
+          75,
+          154
+        ],
+        "delta": 8.024875621890548,
+        "shrunk": 1
+      }
+    },
+    {
+      "fault": 5,
+      "mutation": {
+        "hit": true,
+        "count": 20,
+        "seed": 1866519440,
+        "params": [
+          8,
+          32,
+          15,
+          64,
+          83,
+          121
+        ],
+        "delta": 2.747826086956522,
+        "shrunk": 82
+      },
+      "random": {
+        "hit": true,
+        "count": 5,
+        "seed": 4113563393,
+        "params": [
+          29,
+          15,
+          67,
+          70,
+          45,
+          118
+        ],
+        "delta": 2.5767634854771786,
+        "shrunk": 82
+      }
+    },
+    {
+      "fault": 6,
+      "random": {
+        "hit": true,
+        "count": 1,
+        "seed": 827718979,
+        "params": [
+          40,
+          8,
+          72,
+          73,
+          38,
+          134
+        ],
+        "delta": 6.930434782608696,
+        "shrunk": 4
+      },
+      "mutation": {
+        "hit": true,
+        "count": 1,
+        "seed": 827718979,
+        "params": [
+          40,
+          8,
+          72,
+          73,
+          38,
+          134
+        ],
+        "delta": 7.253393665158372,
+        "shrunk": 4
+      }
+    },
+    {
+      "fault": 7,
+      "mutation": {
+        "hit": true,
+        "count": 3,
+        "seed": 3317686982,
+        "params": [
+          8,
+          22,
+          4,
+          19,
+          19,
+          146
+        ],
+        "delta": 2.8552036199095023,
+        "shrunk": 1
+      },
+      "random": {
+        "hit": true,
+        "count": 2,
+        "seed": 3151410334,
+        "params": [
+          6,
+          43,
+          6,
+          40,
+          19,
+          121
+        ],
+        "delta": 3.0545454545454547,
+        "shrunk": 1
+      }
+    },
+    {
+      "fault": 8,
+      "random": {
+        "hit": true,
+        "count": 1,
+        "seed": 2974450101,
+        "params": [
+          63,
+          54,
+          35,
+          51,
+          81,
+          67
+        ],
+        "delta": 9.547058823529412,
+        "shrunk": 6
+      },
+      "mutation": {
+        "hit": true,
+        "count": 1,
+        "seed": 2974450101,
+        "params": [
+          63,
+          54,
+          35,
+          51,
+          81,
+          67
+        ],
+        "delta": 9.183333333333334,
+        "shrunk": 6
+      }
+    },
+    {
+      "fault": 9,
+      "mutation": {
+        "hit": true,
+        "count": 6,
+        "seed": 3915231938,
+        "params": [
+          13,
+          11,
+          71,
+          64,
+          2,
+          116
+        ],
+        "delta": 2.1553784860557768,
+        "shrunk": 1024
+      },
+      "random": {
+        "hit": true,
+        "count": 5,
+        "seed": 2903277524,
+        "params": [
+          14,
+          1,
+          69,
+          38,
+          4,
+          127
+        ],
+        "delta": 2.6130434782608694,
+        "shrunk": 520
+      }
+    },
+    {
+      "fault": 10,
+      "random": {
+        "hit": true,
+        "count": 2,
+        "seed": 2709247660,
+        "params": [
+          17,
+          10,
+          53,
+          28,
+          44,
+          117
+        ],
+        "delta": 6.052,
+        "shrunk": 1
+      },
+      "mutation": {
+        "hit": true,
+        "count": 7,
+        "seed": 1318942270,
+        "params": [
+          34,
+          29,
+          66,
+          13,
+          47,
+          109
+        ],
+        "delta": 7.118483412322275,
+        "shrunk": 1
+      }
+    }
+  ]
+}

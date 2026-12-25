@@ -156,3 +156,18 @@ option{background:var(--card);color:var(--ink)}
  #new{padding:8px}
 }
 @media(max-width:380px){.brand svg{width:22px}.brand{font-size:16px}#new svg,nav i{display:none}.metricValue{font-size:18px}}
+.ai,.sources{display:grid;gap:18px}
+.sources{grid-template-columns:1fr 1fr}
+.ai{grid-template-columns:44px minmax(0,1fr);padding:20px 24px;margin-bottom:18px;border-color:color-mix(in srgb,var(--base) 34%,var(--line));background:linear-gradient(115deg,color-mix(in srgb,var(--base) 12%,var(--card)),var(--card) 70%)}
+.ai .eyebrow,.ai summary{color:var(--base)}
+.ai .eyebrow{margin:2px 0 8px}
+.ai p{margin:6px 0 9px}
+.ai summary{font-size:13px;font-weight:600}
+.aiLogo{background:color-mix(in srgb,var(--base) 17%,transparent);color:var(--base);height:44px;display:grid;place-items:center;border-radius:14px}
+#data .buttons{flex-wrap:wrap}
+#data .row{padding:0}
+#captureNote{overflow-wrap:anywhere;color:var(--accent)}
+nav button[data-tab="data"]{color:var(--accent)}
+@media(max-width:1130px){nav{gap:0}nav button{padding-inline:8px}.bar{gap:8px}}
+@media(max-width:970px){.bar{flex-wrap:wrap;height:auto;padding-top:12px}nav{order:3;width:100%;height:46px;justify-content:space-around}.sources{grid-template-columns:1fr;gap:0}}
+@media(max-width:620px){nav button{padding:0 2px;font-size:12px}nav i{display:none}.ai{padding:15px;grid-template-columns:1fr;gap:6px}.aiLogo{display:none}.ai p{font-size:13px}.ai .eyebrow{font-size:10px}}

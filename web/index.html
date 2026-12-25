@@ -8,7 +8,7 @@
 <body>
 <header><div class="wrap bar">
 <div class="brand"><svg width="38" height="35" viewBox="0 0 38 35" fill="currentColor"><path d="M0 29 13 5h7L7 29zm10 0L23 5h7L17 29zm10 0L33 5h5L27 29z"/></svg>Latency<span>Breaker</span></div>
-<nav><button data-tab="overview" class="active"><i data-icon="pulse"></i>Replay lab</button><button data-tab="messages"><i data-icon="list"></i>Messages</button><button data-tab="bench"><i data-icon="bars"></i>Benchmarks</button></nav>
+<nav><button data-tab="overview" class="active"><i data-icon="pulse"></i>Replay lab</button><button data-tab="data"><i data-icon="up"></i>Real data</button><button data-tab="messages"><i data-icon="list"></i>Messages</button><button data-tab="bench"><i data-icon="bars"></i>Benchmarks</button></nav>
 <div class="actions"><button id="theme" aria-label="Switch color theme" title="Switch theme"><i data-icon="sun"></i></button><button class="primary" id="new"><i data-icon="play"></i>New replay</button></div>
 </div></header>
 <main class="wrap">
@@ -18,6 +18,11 @@
 <div class="title"><h1 id="title">Replay lab</h1><span id="status"></span></div><div id="meta"></div></div>
 <div class="buttons"><select id="example" aria-label="Saved comparison"><option value="demo">Delay injected</option><option value="clean">Clean rerun</option><option value="custom" disabled>Custom run</option></select><button id="import"><i data-icon="up"></i>Import report</button><input type="file" accept=".json" hidden id="file"><button id="export"><i data-icon="down"></i>Export burst</button></div>
 </div>
+<section class="panel ai">
+<div class="aiLogo"><svg width="27" height="27" viewBox="0 0 28 28" fill="currentColor"><path d="M11 3Q12 13 22 14Q12 15 11 25Q10 15 0 14Q10 13 11 3M22 0Q23 5 28 6Q23 7 22 12Q21 7 16 6Q21 5 22 0"/></svg></div>
+<div><div class="eyebrow">AI analysis　/　Local decision tree</div><h2 id="aiTitle"></h2><p id="aiText"></p>
+<details><summary>Model accuracy &amp; explanation</summary><p id="aiStats"></p>
+<p>Trained on the first 70% of this trace using order type, price, quantity and streak length. A learned association cannot establish the cause or change the release decision.</p><p id="modelHint"></p><button id="explain">Ask local AI for a fix</button><pre id="modelOutput" role="status"></pre><button id="timedCSV">Export measured CSV ↓</button></details></div></section>
 <div class="grid">
 <section class="panel chart">
 <div class="row"><h2>Latency trace</h2><div class="segment" id="aggregate" role="group" aria-label="Bin statistic"><button class="selected">Mean</button><button>Median</button><button>Peak</button></div></div>
@@ -40,6 +45,23 @@
 </div>
 <section class="panel details"><details><summary>How the release check works</summary><p id="evidence"></p><div id="pairs"></div><pre id="perf"></pre></details></section>
 </div>
+<div id="data" hidden>
+<div class="eyebrow">Data sources / C++ replay</div><h1>Real data</h1>
+<div class="sources">
+<section class="panel details"><h2>Live market depth</h2>
+<p>Capture Binance public spot depth from this browser. No account keys. Each snapshot shows up to 20 levels per side.</p>
+<div class="buttons"><select id="symbol" aria-label="Market"><option>BTCUSDT</option><option>ETHUSDT</option></select><button class="primary" id="startFeed">Start capture</button><button id="stopFeed">Stop</button></div>
+<p>Reconstructed adds and cancels represent aggregate levels. Individual orders and fills are unavailable. Stops at 2,048 events or 60 seconds.</p></section>
+<section class="panel details"><h2>Import order events</h2>
+<p>Choose a CSV log or an LB01 binary burst. Use integer price ticks and quantities in arrival order. Limit 16,384 events or 1 MiB.</p>
+<div class="buttons"><button id="uploadEvents">Choose file</button><input id="eventsFile" type="file" accept=".csv,.lb" hidden><button id="template">CSV template ↓</button></div>
+<p><code>op,id,price,qty</code> · Use bid, ask, cancel, market_buy or market_sell. Set unused fields to zero.</p><p>For instant AI analysis, append <code>baseline_ns,candidate_ns</code> and include at least 80 timed events.</p></section>
+</div>
+<section class="panel details"><div class="row"><h2 id="eventCount"></h2><span class="eyebrow" id="eventSource"></span></div><p id="captureNote" role="status"></p><div class="panel ai" id="csvModel" hidden><div class="aiLogo">✦</div><div><div class="eyebrow">AI analysis / Uploaded timings</div><h2 id="csvResult"></h2><p id="csvStats"></p></div></div><div id="preview"></div>
+<p id="offlineHelp">Save the burst here. To measure it on Linux, launch <code>python3 serve.py</code> and choose Real data → Choose file → Run C++ replay.</p>
+<p>Both builds start empty. No artificial delay is added. A local replay saves the input and measurements in runs/ui.</p>
+<div class="buttons"><button id="saveEvents">Save burst ↓</button><button id="measureEvents" class="primary">Run C++ replay →</button></div>
+</section></div>
 <div id="messages" hidden><div class="eyebrow">Replay lab / Event log</div><h1>Message explorer</h1>
 <section class="panel"><div class="row tools"><select id="kind" aria-label="Operation"><option>All operations</option><option>Add</option><option>Cancel</option><option>Market</option></select><input id="query" placeholder="Find order ID" aria-label="Order ID" type="search"><select id="sort" aria-label="Sort messages"><option>Message order</option><option>Largest slowdown</option><option>Highest latency</option></select><button id="range" hidden></button><small id="matches"></small></div><div id="records"></div><div class="row pager"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div></section></div>
 <div id="bench" hidden><div class="eyebrow">Saved experiment / Synthetic faults</div><h1>Search benchmarks</h1><section class="panel details"><h2 id="score"></h2><p id="method"></p><div id="results"></div></section><section class="panel details"><h2>Unchanged builds</h2><p id="control"></p></section></div>
@@ -52,4 +74,4 @@
 <label>Random seed<input type="number" min="0" max="4294967295" required id="seed" value="42"></label>
 <p id="feedback" role="status"></p>
 <button class="primary" id="run">Run comparison</button></form></dialog>
-<script src="app.js"></script></body></html>
+<script src="analysis.js"></script><script src="app.js"></script><script src="capture.js"></script></body></html>

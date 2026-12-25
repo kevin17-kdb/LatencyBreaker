@@ -140,6 +140,11 @@ function render(data,mode){
  $('status').textContent=r.failed?'Regression detected':'Check passed'
  $('status').className=r.failed?'fail':''
  $('meta').textContent=(r.fault||mode==='Saved run'?'C++20 order book':r.labels.map(x=>String(x).slice(0,12)).join(' → '))+'  ·  Seed '+(r.seed??(mode==='Saved run'?'42':'from file'))+'  ·  CPU '+r.cpu+'  ·  '+fmt(r.n)+' messages'
+ if(r.source&&r.source!=='Generated'){
+  $('context').textContent=r.reconstructed?'Reconstructed depth':'Order events'
+  $('title').textContent=r.source+' replay'
+  $('meta').textContent=r.labels.map(x=>String(x).slice(0,12)).join(' → ')+' · CPU '+r.cpu+' · '+fmt(r.n)+' events'
+ }
  const [a,b]=r.summary
  $('verdict').classList.toggle('fail',r.failed)
  $('delta').textContent=pct(r.delta)
@@ -159,6 +164,7 @@ function render(data,mode){
  const slow=rows.filter(x=>x.d>0).sort((a,b)=>b.d-a.d)
  const worst=slow.slice(0,10)
  const counts=groups.map((_,i)=>worst.filter(x=>group(x.m[0])===i).length)
+ analyzeReport(r,counts)
  const focus=counts.indexOf(Math.max(...counts))
  const description=['limit orders','cancellations','market orders'][focus]
  $('insight').textContent=worst.length?
@@ -181,14 +187,11 @@ function render(data,mode){
  $('perf').textContent=JSON.stringify(r.counters||'Hardware counters not recorded',null,2)
  bounds=null;page=0;$('sort').selectedIndex=0;$('query').value='';$('kind').selectedIndex=0;records();tab('overview')
 }
-$('export').onclick=()=>{
- const buf=new ArrayBuffer(4+16*r.n),view=new DataView(buf)
- view.setUint32(0,0x4c423031)
- r.messages.forEach((m,i)=>m.forEach((v,j)=>view.setUint32(4+16*i+4*j,v,true)))
- const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([buf]));a.download='burst-'+r.digest+'.lb';a.click()
- setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+$('timedCSV').onclick=()=>{
+ const body=rows.map(({m,a,b})=>[eventNames[m[0]],m[1],m[2],m[3],a,b].join(',')).join('\n')
+ downloadBytes('op,id,price,qty,baseline_ns,candidate_ns\n'+body+'\n','measured-events.csv')
 }
+$('export').onclick=()=>saveBurst(r.messages,'burst-'+r.digest)
 $('import').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
  try{render(JSON.parse(await e.target.files[0].text()),'Imported report')}catch{alert('Choose a LatencyBreaker report.json file.')}
@@ -215,7 +218,7 @@ $('example').onchange=async()=>{
   if($('example').value===name)render(data,'Saved run')
  }catch{alert('Could not load this recording.')}
 }
-load('demo').then(x=>{if(!r)render(x,'Saved run')})
+
 load('benchmark').then(b=>{
  const score=k=>b.rows.filter(x=>x[k].hit).length+'/10'
  $('score').textContent='Mutation '+score('mutation')+'　 ·　 Random '+score('random')

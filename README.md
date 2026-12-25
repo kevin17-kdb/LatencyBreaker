@@ -4,6 +4,29 @@ A Linux release check for a C++20 price-time order book. Replay the same burst o
 
 **[Download the offline dashboard](https://github.com/kevin17-kdb/LatencyBreaker/raw/refs/heads/main/LatencyBreaker.html)** · [Recorded benchmark](web/benchmark.json) · [Pull request check](.github/workflows/replay.yml)
 
+### Real data and AI
+
+Open **Real data** in the top navigation. The standalone viewer runs locally, including the machine learning model. Only **Start capture** connects to the exchange. No order placement or account credentials are involved.
+
+- **Live depth.** Choose BTCUSDT or ETHUSDT and start capture. The browser requests [Binance partial book depth](https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams) at 100 ms intervals. The first snapshot seeds the book. One local order represents each of up to 20 visible levels per side. A changed quantity becomes a cancel and replacement. Disappearing levels become cancels. A level can leave the visible window without actually being cancelled. This reconstruction cannot recover individual orders, queue position, executions or exchange latency. The browser uses price units of 0.01 USDT and base quantity units of 0.00001, rejecting unsupported precision. Availability varies by network and region. The stop target is 2,048 events or 60 seconds. Save the burst to preserve it before changing sources.
+- **Your logs.** Choose CSV or LB01. Files must be at most 1 MiB and contain 1–16,384 events. Use one instrument per file, raw comma-separated fields without quotes, positive 32-bit order IDs, integer price ticks and quantity units. Use a unique ID for each new live order. The importer checks field validity, not book history. Start with the initial resting orders when replaying a partial log. Rows are processed in order without original interarrival delays.
+
+```csv
+op,id,price,qty
+bid,1,10000,20
+ask,2,10001,5
+market_buy,3,0,2
+cancel,1,0,0
+market_sell,4,0,1
+```
+
+- **Measured CSV.** Append columns named baseline_ns and candidate_ns with nonnegative times for the same event in each build. At least 80 rows enable immediate analysis in the browser. Try **Replay lab → Model accuracy & explanation → Export measured CSV**, then upload that CSV in **Real data**. The input timings are for exploration only. The saved binary burst contains just order events.
+- **C++ comparison.** Run `python3 serve.py --base HEAD~1 --head HEAD` with two compatible trusted commits on Linux. Open [the dashboard](http://127.0.0.1:8042), choose **Real data**, load or capture events, then **Run C++ replay**. Only the order fields go to the loopback server. It remeasures both builds with artificial faults disabled and saves the inputs and report in runs/ui. Use different revisions with actual book changes for a meaningful release check. With no revision arguments both builds use the same working tree.
+
+**AI analysis** appears above the trace. A depth-three regression tree trains on the first 70% of the current trace to predict candidate minus baseline latency using operation, size, price and operation streak. Training targets are clipped at the first and 99th percentiles. The remaining 30% are held out in message order. The panel highlights the highest predicted group only if it has at least five held-out matches, positive observed mean delay and lower overall mean absolute error than predicting the training median. This exploratory model runs on 80–65,536 measured events. Correlations do not establish causality. The statistical release check remains independent.
+
+**Optional language model.** Start a local OpenAI-compatible chat endpoint on 127.0.0.1 port 11434. Launch `python3 serve.py --model MODEL` using its installed model name. Open **Model accuracy & explanation → Ask local AI for a fix**. Only numeric aggregates go to the local endpoint. No patch is executed. The separate command-line helper below can also review source diffs.
+
 ### Try the replay in one minute
 
 Open the downloaded HTML in a modern browser. The two saved comparisons use the same 1,024 messages and return the same trade and final-book digest.

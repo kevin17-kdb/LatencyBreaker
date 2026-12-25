@@ -1,1 +1,94 @@
 # LatencyBreaker
+
+A Linux release check for a C++20 price-time order book. Replay the same burst on two revisions, inspect where latency changed and keep the input that reproduces it.
+
+**[Download the offline dashboard](https://github.com/kevin17-kdb/LatencyBreaker/raw/refs/heads/main/LatencyBreaker.html)** · [Recorded benchmark](web/benchmark.json) · [Pull request check](.github/workflows/replay.yml)
+
+Open the downloaded HTML in a modern browser. It includes a real recording of a synthetic cancellation delay. Hover over a peak, switch aggregation, filter cancellations in Messages, then export the binary burst. Import a fresh report to replace the recording. New measurements require Linux.
+
+## Run locally
+
+Use Linux on a little-endian machine, GCC 12+, Git and Python 3.10+. No Python packages, database, cloud credentials or JavaScript build are needed.
+
+```bash
+git clone https://github.com/kevin17-kdb/LatencyBreaker.git
+cd LatencyBreaker
+python3 serve.py
+```
+
+Open [127.0.0.1:8042](http://127.0.0.1:8042). **New replay** compares two compiled copies of your working tree. Try **Deep cancellation** with 1,024 messages and seed 42, then **Clean build** with the same settings. The opening report is always the saved example. Restart after changing source. To compare trusted commits in the UI, launch with `python3 serve.py --base HEAD~1 --head HEAD`. The server reads only the web directory for static assets and stores measurements under runs/ui.
+
+## Command line
+
+```bash
+# Synthetic regression. Exit 1 is expected when detected.
+python3 lb.py --fault 1 --seed 42 --shrink --perf --out runs/demo
+
+# Same input without the artificial delay
+python3 lb.py --input runs/demo/burst.lb --out runs/control
+
+# Search across two revisions, then remeasure the selected burst
+python3 lb.py --base HEAD~1 --head HEAD --size 4096 --search 10 --out runs/change
+```
+
+The exit code is zero for a pass. A detected regression or execution error fails the command. Check the log and report before interpreting a failure. Use separate output folders for each comparison. When search times out without a confirmed case, the gate still checks the initial generated burst. A pass covers only the sampled inputs.
+
+Both commits must contain a compatible **src/book.hpp**. The current replay harness and compiler flags are held constant. No checkout is changed. Only compile trusted code on your machine. External repositories require an adapter implementing the same Message and Book API.
+
+| Artifact | Use |
+| --- | --- |
+| report.json | Import into the dashboard for paired percentiles, message timings, control drift and optional counters |
+| burst.lb | Exact replay input. Supply the original commits and fault ID separately |
+| small.lb | Rechecked delta-debugging result when available. It can equal the input if reduction was unstable |
+| samples.gz | Raw nanoseconds as little-endian uint64, ordered by replay pair, baseline then candidate, then message index |
+| search.json | Attempts and successful generator parameters for search runs |
+
+LB01 starts with ASCII LB01 followed by 16-byte records. Each has four little-endian unsigned 32-bit integers for operation, ID, integer price and quantity. Operations 0–4 are bid, ask, cancel, market buy and market sell. Missing cancellations are no-ops, duplicate live IDs are ignored and market residuals expire. Generated cancellations can reference already filled orders. Shrinking preserves the remaining bytes, so check that a reduced input still exercises the intended cause.
+
+## Measurement method
+
+- Pin to one permitted logical CPU with Linux affinity, or select one with `--cpu`. Two warm-ups per version precede 63 measured AB/BA pairs. Each replay starts empty. The native loop writes to preallocated buffers using CLOCK_MONOTONIC_RAW. Timer and fault dispatch costs are included. This measures service time without queueing or network traffic.
+- Compare trade and final queue digests every pair. A mismatch aborts. A digest is a sanity check, not a proof of equivalence.
+- Shared-host scheduling made raw tails noisy. Each batch takes the median of seven timings at each message position, then nearest-rank p50, p99 and p99.9 across positions. Cards summarize nine batches by median. The timeline uses per-position medians across batches. These repeatable percentiles suppress isolated spikes. Inspect raw samples for intermittent stalls. For short bursts p99.9 approaches the maximum.
+- Calibrate with ten baseline-vs-baseline bursts. The limit is the larger of 25% and 1.5 times the largest absolute median paired p99 drift. At least eight of nine paired p99 increases must exceed it. The median paired change can differ from the ratio of the two displayed p99 values. A noisy environment can hide real regressions.
+- The search varies cancel rate, market fraction, price spread, bid fraction, operation repetition and max quantity. It resamples one parameter of a high-scoring parent or starts fresh, with fresh message seeds. The orchestration is Python. C++ handles generation, matching and timing. Screening uses three batches of three, followed by an independent full comparison on the same input. Reduction removes contiguous chunks and retests. It does not guarantee a global minimum.
+
+## Recorded experiment · 25 December 2026
+
+Shared Linux environment, AMD EPYC 7763 as reported by the guest, logical CPU 0, GCC 14.2, -O3. One seed schedule, 1,024 messages, 1.5 seconds wall time per strategy per fault, stopping on confirmation. Both strategies share the first generated burst and alternate which runs first by fault. The ten triggers use two synthetic costs, a temporary buffer or an arithmetic loop. Several triggers are easy enough for the first random burst. These are not ten independent real-world bugs.
+
+| Check | Observation |
+| --- | --- |
+| Mutation vs random | **10/10 vs 10/10**. No demonstrated search advantage |
+| Unchanged builds | **0/50** held-out alarms at 25%. Too few trials to establish a production rate |
+| Reduction | 18 of 20 recorded witnesses became shorter. Two mutation cases retained all 1,024 messages |
+| Saved cancellation demo | 291 ns to 922 ns repeatable p99, 9/9 batches above threshold, 34 messages after reduction |
+| External validation | No accepted upstream regressions or backend team trials yet |
+
+This is a promising prototype. Further search tuning is paused. The next evidence needed is an accepted finding across three external order books and a pilot with at least one of five teams.
+
+### Reproduce the experiment
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSANITIZE=ON
+cmake --build build
+ctest --test-dir build --output-on-failure
+cp build/libreplay.so build/a.so
+cp build/libreplay.so build/b.so
+python3 -m unittest
+python3 controls.py
+python3 search.py --seconds 1.5 --seed 42
+python3 shrink.py
+```
+
+With GCC alone, replace the first four commands with `mkdir -p build && g++ -std=c++20 -O3 -shared -fPIC -fno-gnu-unique src/replay.cpp -o build/a.so`. To test separately, run `g++ -std=c++20 -fsanitize=address,undefined -no-pie src/test.cpp -o build/test && build/test`. Shrinking deep queues may take minutes. New benchmark files stay in runs/benchmark. The UI displays the committed snapshot until you deliberately replace web/benchmark.json and web/controls.json and rebuild with `python3 standalone.py`.
+
+## Diagnosis and verification
+
+With perf installed and permitted, `--perf` collects whole-process cache misses, branch misses and page faults for repeated replays of each build in separate processes. Startup and driver work contribute. Missing or restricted counters are reported explicitly. No counters were available for the saved run.
+
+Optional local model integration expects an OpenAI-compatible JSON chat endpoint on 127.0.0.1 port 11434. Run `python3 advise.py BASE HEAD runs/change/report.json --model MODEL` with actual revisions and an installed model. It sends a truncated book diff and timing evidence to that local endpoint and records elapsed model time, a hypothesis, a proposed patch and six generator parameters. Review them before using `--params` with `--search`. No patch is applied automatically. Model benefit has not been measured.
+
+After reviewing and committing a fix, run `python3 verify.py BASE BAD FIXED runs/change/burst.lb`. It tests the fixed header under sanitizers and requires the original regression to reproduce and the fixed revision to fall within the same limit. For synthetic faults use the CLI demo sequence instead.
+
+Pull requests use GitHub-hosted Linux runners and upload evidence. Shared runners are noisy. For release decisions rerun trusted revisions on a quiet dedicated Linux machine. This public repository does not send arbitrary PR code to a personal runner. Make the check required in branch protection if you want merges blocked.

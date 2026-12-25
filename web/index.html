@@ -7,28 +7,43 @@
 </head>
 <body>
 <header><div class="wrap bar">
-<div class="logo"><svg viewBox="0 0 36 36" width="35" height="35"><rect width="36" height="36" rx="10" fill="#5c44ed"/><path d="M5 21h6l5-12 3 18 5-12 2 6h5" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>LatencyBreaker</div>
-<nav><button data-tab="overview" class="active">Overview</button><button data-tab="messages">Messages</button><button data-tab="bench">Benchmarks</button></nav>
-<div class="push"></div><span id="mode"></span><button class="primary" id="new">＋　New replay</button>
+<div class="brand"><svg width="38" height="35" viewBox="0 0 38 35" fill="currentColor"><path d="M0 29 13 5h7L7 29zm10 0L23 5h7L17 29zm10 0L33 5h5L27 29z"/></svg>Latency<span>Breaker</span></div>
+<nav><button data-tab="overview" class="active"><i data-icon="pulse"></i>Replay lab</button><button data-tab="messages"><i data-icon="list"></i>Messages</button><button data-tab="bench"><i data-icon="bars"></i>Benchmarks</button></nav>
+<div class="actions"><button id="theme" aria-label="Switch color theme" title="Switch theme"><i data-icon="sun"></i></button><button class="primary" id="new"><i data-icon="play"></i>New replay</button></div>
 </div></header>
 <main class="wrap">
 <div id="overview">
-<div class="heading"><div><div class="eyebrow" id="context"></div>
-<h1>Replay overview <span id="status"></span></h1><div id="meta"></div></div>
-<div class="buttons"><button id="import">Import report</button><input type="file" accept=".json" hidden id="file"><button id="export">↓　Export burst</button></div></div>
-<div class="panel metrics" id="metrics"></div>
+<div class="heading">
+<div><div class="eyebrow"><span id="mode"></span> <span id="context"></span></div>
+<div class="title"><h1 id="title">Replay lab</h1><span id="status"></span></div><div id="meta"></div></div>
+<div class="buttons"><select id="example" aria-label="Saved comparison"><option value="demo">Delay injected</option><option value="clean">Clean rerun</option><option value="custom" disabled>Custom run</option></select><button id="import"><i data-icon="up"></i>Import report</button><input type="file" accept=".json" hidden id="file"><button id="export"><i data-icon="down"></i>Export burst</button></div>
+</div>
 <div class="grid">
-<section class="panel chart"><div class="row"><h2>Latency timeline</h2><select id="aggregate" aria-label="Timeline aggregation"><option>Peak</option><option>Median</option><option>Mean</option></select></div>
-<div class="legend"><span class="dot teal">Baseline</span><span class="dot purple">Candidate</span><small id="unit"></small></div>
-<div id="plot"></div><output id="tip" hidden></output></section>
-<section class="panel composition"><h2>Burst composition</h2><div id="ring"></div><div id="mix"></div></section>
+<section class="panel chart">
+<div class="row"><h2>Latency trace</h2><div class="segment" id="aggregate" role="group" aria-label="Bin statistic"><button class="selected">Mean</button><button>Median</button><button>Peak</button></div></div>
+<div class="legend"><span class="dot baseline">Baseline</span><span class="dot candidate">Candidate</span><small id="unit"></small></div>
+<div id="plot"></div><output id="tip" hidden></output>
+<div class="under"><span><i data-icon="pointer"></i>Select a point to inspect its messages</span><span id="extent"></span></div>
+</section>
+<section class="panel verdict" id="verdict">
+<div class="row"><h2>Release check</h2><i data-icon="shield"></i></div>
+<div class="verdictBody"><div id="delta"></div><div id="threshold"></div>
+<div id="batches"></div><div id="wins"></div>
+<div class="insight" id="insight"></div>
+<button id="inspect"></button></div>
+</section>
 </div>
-<section class="panel"><div class="row"><h2>Largest slowdowns</h2><button class="link" id="all">View all messages →</button></div><div id="top"></div></section>
-<section class="panel details"><h2>Decision evidence</h2><p id="evidence"></p><details><summary>Paired results and hardware counters</summary><div id="pairs"></div><pre id="perf"></pre></details></section>
+<div id="metrics"></div>
+<div class="grid lower">
+<section class="panel"><div class="row"><h2>Largest slowdowns</h2><button class="link" id="all">All messages →</button></div><div id="top"></div></section>
+<section class="panel composition"><div class="row"><h2>Order flow</h2><small id="count"></small></div><div id="mix"></div></section>
 </div>
-<div id="messages" hidden><h1>Message explorer</h1><section class="panel"><div class="row tools"><select id="kind"><option>All operations</option><option>Add</option><option>Cancel</option><option>Match</option></select><input id="query" placeholder="Find order ID" type="search"><select id="sort"><option>Message order</option><option>Largest slowdown</option><option>Highest latency</option></select></div><div id="records"></div><div class="row pager"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div></section></div>
-<div id="bench" hidden><h1>Search benchmarks</h1><section class="panel"><h2 id="score"></h2><p id="method"></p><div id="results"></div></section><section class="panel details"><h2>Unchanged builds</h2><p id="control"></p></section></div>
-<footer>LatencyBreaker　/　C++20 order book　 ·　 Linux replay lab <a href="https://github.com/kevin17-kdb/LatencyBreaker">GitHub ↗</a></footer>
+<section class="panel details"><details><summary>How the release check works</summary><p id="evidence"></p><div id="pairs"></div><pre id="perf"></pre></details></section>
+</div>
+<div id="messages" hidden><div class="eyebrow">Replay lab / Event log</div><h1>Message explorer</h1>
+<section class="panel"><div class="row tools"><select id="kind" aria-label="Operation"><option>All operations</option><option>Add</option><option>Cancel</option><option>Market</option></select><input id="query" placeholder="Find order ID" aria-label="Order ID" type="search"><select id="sort" aria-label="Sort messages"><option>Message order</option><option>Largest slowdown</option><option>Highest latency</option></select><button id="range" hidden></button><small id="matches"></small></div><div id="records"></div><div class="row pager"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div></section></div>
+<div id="bench" hidden><div class="eyebrow">Saved experiment / Synthetic faults</div><h1>Search benchmarks</h1><section class="panel details"><h2 id="score"></h2><p id="method"></p><div id="results"></div></section><section class="panel details"><h2>Unchanged builds</h2><p id="control"></p></section></div>
+<footer>LatencyBreaker　/　C++20 order book <a href="https://github.com/kevin17-kdb/LatencyBreaker">GitHub ↗</a></footer>
 </main>
 <dialog><form id="setup"><div class="row"><h2>New replay</h2><button type="button" id="close" aria-label="Close">×</button></div>
 <p>Compare the builds selected at server startup. Select a synthetic slowdown to test the alarm.</p>
@@ -36,5 +51,5 @@
 <label>Messages<select id="size"><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></label>
 <label>Random seed<input type="number" min="0" max="4294967295" required id="seed" value="42"></label>
 <p id="feedback" role="status"></p>
-<button class="primary" id="run">▷　Run comparison</button></form></dialog>
+<button class="primary" id="run">Run comparison</button></form></dialog>
 <script src="app.js"></script></body></html>

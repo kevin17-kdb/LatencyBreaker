@@ -4,7 +4,19 @@ A Linux release check for a C++20 price-time order book. Replay the same burst o
 
 **[Download the offline dashboard](https://github.com/kevin17-kdb/LatencyBreaker/raw/refs/heads/main/LatencyBreaker.html)** · [Recorded benchmark](web/benchmark.json) · [Pull request check](.github/workflows/replay.yml)
 
-Open the downloaded HTML in a modern browser. It includes a real recording of a synthetic cancellation delay. Hover over a peak, switch aggregation, filter cancellations in Messages, then export the binary burst. Import a fresh report to replace the recording. New measurements require Linux.
+### Try the replay in one minute
+
+Open the downloaded HTML in a modern browser. The two saved comparisons use the same 1,024 messages and return the same trade and final-book digest.
+
+1. Choose **Delay injected**. A synthetic cancellation delay pushes paired p99 up 213.9%. All nine batches exceed the 25% limit.
+2. Select **Inspect cancellations**. All ten of the largest delays are cancellations. Message 94, for order 59, adds 11,110 ns. Click any chart position to open just the messages in that bin.
+3. Choose **Clean rerun**. The same input without the artificial delay produces a 4.2% paired p99 change. One batch crosses the limit, below the eight needed to fail.
+
+The recordings show how a change can preserve matching correctness while hurting performance. They measure a synthetic workload on a shared host. The clean recording uses the same local revision on both sides. Its local Git ID is not a public commit. Export burst saves the full binary input. Import report opens a new report.json. Use Linux for new measurements.
+
+The chart groups per-message timings into bins. Switch between mean, median and peak to see how averaging affects the apparent size of a spike. The small lines on the percentile cards show the candidate's nine batch results. Market buys and sells are grouped together. The burst contains 703 adds, 242 cancellations and 79 market orders.
+
+Run the optional UI behavior checks with Node.js 18+ using `node tests/dashboard.cjs` and `node tests/dashboard.cjs --offline`.
 
 ## Run locally
 
@@ -16,7 +28,7 @@ cd LatencyBreaker
 python3 serve.py
 ```
 
-Open [127.0.0.1:8042](http://127.0.0.1:8042). **New replay** compares two compiled copies of your working tree. Try **Deep cancellation** with 1,024 messages and seed 42, then **Clean build** with the same settings. The opening report is always the saved example. Restart after changing source. To compare trusted commits in the UI, launch with `python3 serve.py --base HEAD~1 --head HEAD`. The server reads only the web directory for static assets and stores measurements under runs/ui.
+Open [127.0.0.1:8042](http://127.0.0.1:8042). **New replay** compares two compiled copies of your working tree. Try **Deep cancellation** with 1,024 messages and seed 42, then **Clean build** with the same settings. The opening report is always the saved example. The saved-run selector switches recordings without starting a benchmark. Restart after changing source. To compare trusted commits in the UI, launch with `python3 serve.py --base HEAD~1 --head HEAD`. The server reads only the web directory for static assets and stores measurements under runs/ui.
 
 ## Command line
 
